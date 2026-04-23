@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnergyIQ — Home Energy Audit & Appliance Comparator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- STICKY NAV -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#">
+      <div class="brand-icon">
+        <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 2L13.5 8.5H20.5L14.75 12.5L17 19L11 15L5 19L7.25 12.5L1.5 8.5H8.5L11 2Z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">EnergyIQ</div>
+        <div class="brand-tagline">Home Energy Audit &amp; Appliance Comparator</div>
+      </div>
+    </a>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('audit',this)">Audit</button>
+      <button class="nav-tab" onclick="switchTab('compare',this)">Compare</button>
+      <button class="nav-tab" onclick="switchTab('report',this)">Report</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-title">Smart <span>energy</span><br>starts at home.</div>
+      <div class="hero-desc">Audit your appliances, uncover energy hogs, compare star-rated alternatives, and see exactly how much you could save every year.</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="hs-monthly">₹0</div>
+        <div class="hero-stat-label">Monthly cost</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="hs-kwh">0</div>
+        <div class="hero-stat-label">kWh / month</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="hs-co2">0</div>
+        <div class="hero-stat-label">kg CO₂ / yr</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ── AUDIT PANEL ── -->
+  <div id="panel-audit" class="panel active">
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Daily consumption</div>
+        <div class="metric-value green" id="m-daily">0 kWh</div>
+        <div class="metric-sub">total all appliances</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Monthly bill</div>
+        <div class="metric-value amber" id="m-monthly">₹0</div>
+        <div class="metric-sub">at ₹6.50/kWh</div>
+      </div>
+      <div class="metric-card coral">
+        <div class="metric-label">Yearly spend</div>
+        <div class="metric-value coral" id="m-yearly">₹0</div>
+        <div class="metric-sub">projected</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">CO₂ / year</div>
+        <div class="metric-value blue" id="m-co2">0 kg</div>
+        <div class="metric-sub">0.82 kg per kWh</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Your appliances</div>
+    <div class="appliance-header">
+      <div class="col-head">Appliance name</div>
+      <div class="col-head">Watts (W)</div>
+      <div class="col-head">Hours / day</div>
+      <div class="col-head">kWh / month</div>
+      <div class="col-head"></div>
+    </div>
+    <div id="appliance-list"></div>
+    <button class="add-btn" onclick="addRow()">+ Add another appliance</button>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Monthly consumption by appliance (kWh)</div>
+        <div class="chart-wrap"><canvas id="barChart" role="img" aria-label="Bar chart showing monthly kWh per appliance">Monthly energy use per appliance.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Cost share by appliance</div>
+        <div class="chart-wrap"><canvas id="pieChart" role="img" aria-label="Pie chart showing cost share per appliance">Cost distribution across appliances.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPARE PANEL ── -->
+  <div id="panel-compare" class="panel">
+    <div class="filter-bar">
+      <select id="cat-filter" onchange="renderCompare()">
+        <option value="all">All categories</option>
+        <option value="cooling">Cooling</option>
+        <option value="kitchen">Kitchen</option>
+        <option value="laundry">Laundry</option>
+        <option value="lighting">Lighting</option>
+      </select>
+      <select id="sort-filter" onchange="renderCompare()">
+        <option value="efficiency">Most efficient</option>
+        <option value="cost">Lowest running cost</option>
+        <option value="rating">Star rating</option>
+      </select>
+    </div>
+    <div id="savings-box" class="savings-box"></div>
+    <div id="compare-grid" class="compare-grid"></div>
+  </div>
+
+  <!-- ── REPORT PANEL ── -->
+  <div id="panel-report" class="panel">
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Appliances tracked</div>
+        <div class="metric-value green" id="r-count">0</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Monthly spend</div>
+        <div class="metric-value amber" id="r-monthly">₹0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Potential savings</div>
+        <div class="metric-value green" id="r-save">₹0</div>
+        <div class="metric-sub">by upgrading top 2</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">CO₂ reduction</div>
+        <div class="metric-value blue" id="r-co2">0 kg</div>
+        <div class="metric-sub">possible per year</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Appliance efficiency breakdown</div>
+    <div class="report-table-wrap">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Appliance</th>
+            <th>Power draw</th>
+            <th>Monthly cost</th>
+            <th>Usage share</th>
+            <th>Efficiency</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody id="report-body"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:32px">
+      <div class="chart-title">12-month projected spending (₹)</div>
+      <div class="chart-wrap"><canvas id="lineChart" role="img" aria-label="Line chart showing 12-month projected energy cost">12-month energy cost projection.</canvas></div>
+    </div>
+
+    <button class="cta-btn" onclick="alert('Export feature coming soon! Save your report as PDF.')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v9M5 7l3 3 3-3M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Export report
+    </button>
+  </div>
+
+</main>
+
+<footer>
+  <strong style="color:rgba(255,255,255,0.6)">EnergyIQ</strong> &mdash; Group 13: Energy Efficiency Project &nbsp;|&nbsp; Built with <span>&#9733;</span> for a greener future
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
